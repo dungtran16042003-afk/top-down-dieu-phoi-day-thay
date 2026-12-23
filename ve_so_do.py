@@ -1,27 +1,21 @@
 """Vẽ sơ đồ top-down của dự án, kiểu mind map logic chart.
 
 Chạy: python ve_so_do.py
-Kết quả: so-do.svg (sơ đồ), so-do.md (dàn ý, nhập được vào công cụ mind map), cây chữ in ra màn hình.
-Sửa sơ đồ: sửa TREE bên dưới rồi chạy lại.
+Kết quả: so-do.svg (sơ đồ), so-do.md (dàn ý, nhập được vào công cụ mind map);
+in ra cây chữ và bảng mã mục theo ngày.
+Thêm nhánh mã 0 từ một file khác: python ve_so_do.py <file nhánh> <thư mục ra>
+(ra <thư mục ra>/so-do-day-du.svg, .md).
+Sửa sơ đồ: sửa TREE bên dưới rồi chạy lại. Mã mục (vd 2.2.1) tự đánh theo vị trí.
 """
+import ast
 import functools
 import html
 import pathlib
+import re
+import sys
 
 # (nhãn, [con]). Số trong ngoặc là ngày làm trong kế hoạch 14 ngày.
-TREE = ("Hệ thống điều phối dạy thay\ncấp 1–3 · 14 ngày", [
-    ("★ Phỏng vấn người dùng thực tế", [
-        ("Dữ liệu có sẵn: phỏng vấn 18/11/2026 của dự án cũ (2)", []),
-        ("Người cần hỏi (ít nhất 6)", [
-            ("Giáo viên Tiểu học, THCS, THPT", []),
-            ("Tổ trưởng chuyên môn", []),
-            ("Ban giám hiệu (HT, PHT)", []),
-        ]),
-        ("Kịch bản phỏng vấn, phiếu khảo sát (2)", []),
-        ("Ghi chép phỏng vấn, ẩn danh (2–5)", []),
-        ("Tổng hợp: cách làm hiện nay, khó khăn, quy tắc từng cấp (6)", []),
-        ("Kết quả cho người dùng thật thử app (13)", []),
-    ]),
+TREE = ("Hệ Thống Điều Phối Dạy Thay\ncấp 1–3 · 14 ngày", [
     ("Yêu cầu (Requirement Engineering)", [
         ("Use case: 5 vai trò (2)", []),
         ("User story theo INVEST, tiêu chí chấp nhận (2)", []),
@@ -32,7 +26,7 @@ TREE = ("Hệ thống điều phối dạy thay\ncấp 1–3 · 14 ngày", [
         ("Kiến trúc: modular monolith, n-tier, Clean Architecture (2–3)", []),
         ("Sơ đồ kiến trúc", [
             ("C4: Context, Container (2) · Component (5) · Class (8)", []),
-            ("Sequence: xin nghỉ, duyệt, phân công, thông báo (6–11)", []),
+            ("Sequence: xin nghỉ, duyệt, phân công, thông báo (6, 7, 9, 11)", []),
             ("State: đơn nghỉ (6), tiết dạy thay (9)", []),
         ]),
         ("Cơ sở dữ liệu", [
@@ -40,7 +34,7 @@ TREE = ("Hệ thống điều phối dạy thay\ncấp 1–3 · 14 ngày", [
             ("Phi chuẩn hóa: bảng đếm tiết dạy thay (8)", []),
             ("Star schema cho báo cáo (10)", []),
         ]),
-        ("API: OpenAPI, quy ước lỗi (4 → 13)", []),
+        ("API: OpenAPI, quy ước lỗi (3 → 13)", []),
     ]),
     ("Chức năng", [
         ("Dữ liệu trường liên cấp, thời khóa biểu (4)", []),
@@ -50,11 +44,11 @@ TREE = ("Hệ thống điều phối dạy thay\ncấp 1–3 · 14 ngày", [
         ("Gợi ý người dạy thay theo cấp (8)", []),
         ("Phân công, xác nhận, xin miễn, dạy bù (9)", []),
         ("Thông báo: trong app (7), thông báo đẩy (11)", []),
-        ("Báo cáo, nhật ký (10)", []),
+        ("Nhật ký (7, 10), báo cáo (10)", []),
         ("Trợ lý soạn đơn, tùy chọn (12)", []),
     ]),
     ("Web và app", [
-        ("Giao diện ưu tiên điện thoại (5 →)", []),
+        ("Giao diện ưu tiên điện thoại (5 → 12)", []),
         ("Cài lên màn hình chính: PWA (5)", []),
         ("Số trên biểu tượng app (11)", []),
         ("App Android: file APK (12)", []),
@@ -72,9 +66,9 @@ TREE = ("Hệ thống điều phối dạy thay\ncấp 1–3 · 14 ngày", [
         ("Kiểm thử: unit, tích hợp, API, e2e (3 → 13)", []),
     ]),
     ("Triển khai và vận hành", [
-        ("Docker, CI/CD trên GitHub Actions (3)", []),
+        ("Docker, CI/CD trên GitHub Actions (3, 12)", []),
         ("Cloud: Render + Neon (3, 12)", []),
-        ("Sao lưu, health check, log (12)", []),
+        ("Health check (3), sao lưu, log (12)", []),
         ("Phát hành v0.1.0 (9), v1.0.0 (14)", []),
     ]),
     ("Bàn giao", [
@@ -87,7 +81,7 @@ TREE = ("Hệ thống điều phối dạy thay\ncấp 1–3 · 14 ngày", [
         ("Repo, issue theo ngày, mỗi ngày 1 PR (1 → 14)", []),
     ]),
 ])
-LINKS = [(0, 1), (1, 2), (2, 3)]  # nét đứt "dẫn tới" giữa các nhánh cấp 1 (chỉ số từ 0)
+LINKS = [("0", "1"), ("1", "2"), ("2", "3")]  # nét đứt "dẫn tới" giữa các nhánh cấp 1, theo mã
 SPECIAL = {"1 pattern = 3 output"}  # viền xanh như ô "1 design pattern yêu cầu 3 output" của mentor
 COLORS = [  # (màu nhánh, màu nhạt cho ô cấp 2)
     ("#FFB454", "#FFF1DD"), ("#6FD0F7", "#E3F6FD"), ("#85E0D6", "#E4F7F4"),
@@ -115,14 +109,16 @@ def text_width(s, bold, size):
 
 
 class Node:
-    def __init__(self, label, kids, level, branch):
-        self.label, self.level, self.branch = label, level, branch
-        self.kids = [Node(k[0], k[1], level + 1, branch if level else i) for i, k in enumerate(kids)]
+    def __init__(self, label, kids, level, code="", first=1):
+        self.label, self.level, self.code = label, level, code
+        self.branch = int(code.split(".")[0]) if code else 0  # mã nhánh cấp 1 = chỉ số màu
+        self.kids = [Node(k[0], k[1], level + 1, f"{code}.{i + 1}" if code else str(i + first))
+                     for i, k in enumerate(kids)]
         size, bold, px, py = STYLE.get(level, DEEP)
         if label in SPECIAL:
             px, py = 10, 5  # ô có viền cần đệm như ô cấp 2
         self.size, self.bold, self.px, self.py = size, bold, px, py
-        self.lines = label.split("\n")
+        self.lines = (f"{code} {label}" if code else label).split("\n")
         self.lh = size * 1.35
         self.w = max(text_width(s, bold, size) for s in self.lines) + 2 * px
         self.h = len(self.lines) * self.lh + 2 * py
@@ -187,8 +183,11 @@ def box(n):
     for i, line in enumerate(n.lines):
         size = n.size if i == 0 else n.size - 6  # dòng phụ của gốc nhỏ hơn
         y = n.y + n.py + n.lh * (i + 0.5)
+        body = html.escape(line)
+        if i == 0 and n.code:
+            body = f'<tspan fill-opacity="0.55">{n.code}</tspan>{body[len(n.code):]}'
         out.append(f'<text x="{n.x + n.px:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight if i == 0 else 400}" '
-                   f'fill="{color}" dominant-baseline="central">{html.escape(line)}</text>')
+                   f'fill="{color}" dominant-baseline="central">{body}</text>')
     return out
 
 
@@ -197,8 +196,10 @@ def svg(root):
     root.place(m, m)
     nodes = list(root.walk())
     width = max(n.x + n.w for n in nodes) + m
-    legend = ["(n) = ngày làm trong kế hoạch 14 ngày", "Nét đứt = dẫn tới: làm trước, kết quả dùng cho nhánh sau",
-              "★ = quan trọng nhất", "Chia theo cách top-down (WBS): gốc là dự án, nhánh con phủ đủ việc của nhánh cha"]
+    legend = ["(n) = ngày làm trong kế hoạch 14 ngày · mã mục (vd 2.2.1) dùng trong kế hoạch và issue",
+              "Nét đứt = dẫn tới: làm trước, kết quả dùng cho nhánh sau",
+              *(["★ = quan trọng nhất"] if any("★" in k.label for k in root.kids) else []),
+              "Chia theo cách top-down (WBS): gốc là dự án, nhánh con phủ đủ việc của nhánh cha"]
     height = root.band + 2 * m + 24 * len(legend) + 16
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{height:.0f}" '
            f'viewBox="0 0 {width:.0f} {height:.0f}" font-family="Segoe UI, Helvetica, Arial, sans-serif">',
@@ -206,8 +207,11 @@ def svg(root):
            f'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{LINK}"/></marker></defs>',
            '<rect width="100%" height="100%" fill="#FFFFFF"/>']
     connectors(root, out)
+    by_code = {k.code: k for k in root.kids}
     for a, b in LINKS:
-        s, t = root.kids[a], root.kids[b]
+        if a not in by_code or b not in by_code:
+            continue
+        s, t = by_code[a], by_code[b]
         x1, y1, x2, y2 = s.x + 26, s.y + s.h, t.x + 26, t.y
         d = f"M{x1:.1f},{y1:.1f} C{x1 - 30:.1f},{y1 + (y2 - y1) / 3:.1f} {x2 - 30:.1f},{y2 - (y2 - y1) / 3:.1f} {x2:.1f},{y2 - 2:.1f}"
         out.append(f'<path d="{d}" stroke="{LINK}" stroke-width="1.8" stroke-dasharray="7 5" fill="none" marker-end="url(#arrow)"/>')
@@ -220,30 +224,57 @@ def svg(root):
 
 
 def outline(node, depth=0):
-    label = node.label.replace("\n", " · ")
+    label = (f"{node.code} " if node.code else "") + node.label.replace("\n", " · ")
     head = [f"# {label}"] if depth == 0 else [f"{'  ' * (depth - 1)}- {label}"]
     return head + [line for k in node.kids for line in outline(k, depth + 1)]
 
 
-def text_tree(node, prefix="", last=True, depth=0, index=0):
-    label = node.label.replace("\n", " · ")
-    if depth == 0:
-        lines = [label]
-    else:
-        num = f"{index + 1}. " if depth == 1 else ""
-        lines = [prefix + ("└── " if last else "├── ") + num + label]
+def text_tree(node, prefix="", last=True, depth=0):
+    label = (f"{node.code} " if node.code else "") + node.label.replace("\n", " · ")
+    lines = [label] if depth == 0 else [prefix + ("└── " if last else "├── ") + label]
     child_prefix = "" if depth == 0 else prefix + ("    " if last else "│   ")
     for i, k in enumerate(node.kids):
-        lines += text_tree(k, child_prefix, i == len(node.kids) - 1, depth + 1, i)
+        lines += text_tree(k, child_prefix, i == len(node.kids) - 1, depth + 1)
     return lines
+
+
+def days_of(label):
+    """Ngày ghi trong ngoặc: (2), (2, 4), (2–5), (4 → 13); (5 →) là từ ngày 5 tới 14."""
+    days = set()
+    for group in re.findall(r"\(([\d\s,–→]+)\)", label):
+        for part in group.split(","):
+            m = re.fullmatch(r"\s*(\d+)\s*(?:([–→])\s*(\d*))?\s*", part)
+            a, b = int(m[1]), m[3]
+            days |= set(range(a, (int(b) if b else 14) + 1)) if m[2] else {a}
+    return days
+
+
+assert days_of("a (5 → 13)") == set(range(5, 14)) and days_of("b (5 →)") == set(range(5, 15))
+assert days_of("c (2, 4)") == {2, 4} and days_of("d (2–5)") == {2, 3, 4, 5} and days_of("e (9), f (14)") == {9, 14}
+assert not days_of("g (ít nhất 6)") and not days_of("h (HT, PHT)")
+
+
+def day_index(root):
+    idx = {}
+    for n in root.walk():
+        for d in days_of(n.label):
+            idx.setdefault(d, []).append(n.code)
+    return dict(sorted(idx.items()))
 
 
 if __name__ == "__main__":
     here = pathlib.Path(__file__).parent
-    root = Node(TREE[0], TREE[1], 0, 0)
-    assert len(root.kids) == len(COLORS), "mỗi nhánh cấp 1 cần một màu"
+    extra = []
+    if len(sys.argv) > 2:  # file nhánh: một tuple (nhãn, [con]); dòng bắt đầu bằng # là chú thích
+        src = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()
+        extra = [ast.literal_eval("\n".join(s for s in src if not s.lstrip().startswith("#")))]
+    out_dir, stem = (pathlib.Path(sys.argv[2]), "so-do-day-du") if extra else (here, "so-do")
+    root = Node(TREE[0], extra + TREE[1], 0, "", 0 if extra else 1)
+    assert max(k.branch for k in root.kids) < len(COLORS), "mỗi nhánh cấp 1 cần một màu"
     content, w, h = svg(root)
-    (here / "so-do.svg").write_text(content, encoding="utf-8", newline="\n")
-    (here / "so-do.md").write_text("\n".join(outline(root)) + "\n", encoding="utf-8", newline="\n")
-    print(f"so-do.svg {w:.0f}x{h:.0f}, {sum(1 for _ in root.walk())} nút")
+    (out_dir / f"{stem}.svg").write_text(content, encoding="utf-8", newline="\n")
+    (out_dir / f"{stem}.md").write_text("\n".join(outline(root)) + "\n", encoding="utf-8", newline="\n")
+    print(f"{stem}.svg {w:.0f}x{h:.0f}, {sum(1 for _ in root.walk())} nút")
     print("\n".join(text_tree(root)))
+    for d, codes in day_index(root).items():
+        print(f"Ngày {d}: {', '.join(codes)}")

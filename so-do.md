@@ -1,63 +1,53 @@
-# Hệ thống điều phối dạy thay · cấp 1–3 · 14 ngày
-- ★ Phỏng vấn người dùng thực tế
-  - Dữ liệu có sẵn: phỏng vấn 18/11/2026 của dự án cũ (2)
-  - Người cần hỏi (ít nhất 6)
-    - Giáo viên Tiểu học, THCS, THPT
-    - Tổ trưởng chuyên môn
-    - Ban giám hiệu (HT, PHT)
-  - Kịch bản phỏng vấn, phiếu khảo sát (2)
-  - Ghi chép phỏng vấn, ẩn danh (2–5)
-  - Tổng hợp: cách làm hiện nay, khó khăn, quy tắc từng cấp (6)
-  - Kết quả cho người dùng thật thử app (13)
-- Yêu cầu (Requirement Engineering)
-  - Use case: 5 vai trò (2)
-  - User story theo INVEST, tiêu chí chấp nhận (2)
-  - Yêu cầu chức năng FR-01 → FR-18, phi chức năng (2)
-  - Information Architecture, 6 màn hình (2)
-- Thiết kế hệ thống
-  - Kiến trúc: modular monolith, n-tier, Clean Architecture (2–3)
-  - Sơ đồ kiến trúc
-    - C4: Context, Container (2) · Component (5) · Class (8)
-    - Sequence: xin nghỉ, duyệt, phân công, thông báo (6–11)
-    - State: đơn nghỉ (6), tiết dạy thay (9)
-  - Cơ sở dữ liệu
-    - ERD, chuẩn hóa 3NF (2, 4)
-    - Phi chuẩn hóa: bảng đếm tiết dạy thay (8)
-    - Star schema cho báo cáo (10)
-  - API: OpenAPI, quy ước lỗi (4 → 13)
-- Chức năng
-  - Dữ liệu trường liên cấp, thời khóa biểu (4)
-  - Đăng nhập, phân quyền theo vai trò (5)
-  - Đơn xin nghỉ (6)
-  - Duyệt đơn, sinh tiết cần dạy thay (7)
-  - Gợi ý người dạy thay theo cấp (8)
-  - Phân công, xác nhận, xin miễn, dạy bù (9)
-  - Thông báo: trong app (7), thông báo đẩy (11)
-  - Báo cáo, nhật ký (10)
-  - Trợ lý soạn đơn, tùy chọn (12)
-- Web và app
-  - Giao diện ưu tiên điện thoại (5 →)
-  - Cài lên màn hình chính: PWA (5)
-  - Số trên biểu tượng app (11)
-  - App Android: file APK (12)
-- Chất lượng code
-  - Clean code: ruff, mypy strict (3 →)
-  - SOLID (5 → 13)
-  - 10 design pattern (3 → 12)
-    - 1 pattern = 3 output
-      - Ví dụ thực tế, unit test, code mẫu
-      - Ví dụ trong framework
-      - Bài tập nâng cao
-  - Kiểm thử: unit, tích hợp, API, e2e (3 → 13)
-- Triển khai và vận hành
-  - Docker, CI/CD trên GitHub Actions (3)
-  - Cloud: Render + Neon (3, 12)
-  - Sao lưu, health check, log (12)
-  - Phát hành v0.1.0 (9), v1.0.0 (14)
-- Bàn giao
-  - README, tài liệu khớp code (13)
-  - Demo: kịch bản, slide, video dự phòng (13)
-  - Thuyết trình, hỏi đáp (14)
-- Quản lý dự án
-  - Kế hoạch 14 ngày (1)
-  - Repo, issue theo ngày, mỗi ngày 1 PR (1 → 14)
+# Hệ Thống Điều Phối Dạy Thay · cấp 1–3 · 14 ngày
+- 1 Yêu cầu (Requirement Engineering)
+  - 1.1 Use case: 5 vai trò (2)
+  - 1.2 User story theo INVEST, tiêu chí chấp nhận (2)
+  - 1.3 Yêu cầu chức năng FR-01 → FR-18, phi chức năng (2)
+  - 1.4 Information Architecture, 6 màn hình (2)
+- 2 Thiết kế hệ thống
+  - 2.1 Kiến trúc: modular monolith, n-tier, Clean Architecture (2–3)
+  - 2.2 Sơ đồ kiến trúc
+    - 2.2.1 C4: Context, Container (2) · Component (5) · Class (8)
+    - 2.2.2 Sequence: xin nghỉ, duyệt, phân công, thông báo (6, 7, 9, 11)
+    - 2.2.3 State: đơn nghỉ (6), tiết dạy thay (9)
+  - 2.3 Cơ sở dữ liệu
+    - 2.3.1 ERD, chuẩn hóa 3NF (2, 4)
+    - 2.3.2 Phi chuẩn hóa: bảng đếm tiết dạy thay (8)
+    - 2.3.3 Star schema cho báo cáo (10)
+  - 2.4 API: OpenAPI, quy ước lỗi (3 → 13)
+- 3 Chức năng
+  - 3.1 Dữ liệu trường liên cấp, thời khóa biểu (4)
+  - 3.2 Đăng nhập, phân quyền theo vai trò (5)
+  - 3.3 Đơn xin nghỉ (6)
+  - 3.4 Duyệt đơn, sinh tiết cần dạy thay (7)
+  - 3.5 Gợi ý người dạy thay theo cấp (8)
+  - 3.6 Phân công, xác nhận, xin miễn, dạy bù (9)
+  - 3.7 Thông báo: trong app (7), thông báo đẩy (11)
+  - 3.8 Nhật ký (7, 10), báo cáo (10)
+  - 3.9 Trợ lý soạn đơn, tùy chọn (12)
+- 4 Web và app
+  - 4.1 Giao diện ưu tiên điện thoại (5 → 12)
+  - 4.2 Cài lên màn hình chính: PWA (5)
+  - 4.3 Số trên biểu tượng app (11)
+  - 4.4 App Android: file APK (12)
+- 5 Chất lượng code
+  - 5.1 Clean code: ruff, mypy strict (3 →)
+  - 5.2 SOLID (5 → 13)
+  - 5.3 10 design pattern (3 → 12)
+    - 5.3.1 1 pattern = 3 output
+      - 5.3.1.1 Ví dụ thực tế, unit test, code mẫu
+      - 5.3.1.2 Ví dụ trong framework
+      - 5.3.1.3 Bài tập nâng cao
+  - 5.4 Kiểm thử: unit, tích hợp, API, e2e (3 → 13)
+- 6 Triển khai và vận hành
+  - 6.1 Docker, CI/CD trên GitHub Actions (3, 12)
+  - 6.2 Cloud: Render + Neon (3, 12)
+  - 6.3 Health check (3), sao lưu, log (12)
+  - 6.4 Phát hành v0.1.0 (9), v1.0.0 (14)
+- 7 Bàn giao
+  - 7.1 README, tài liệu khớp code (13)
+  - 7.2 Demo: kịch bản, slide, video dự phòng (13)
+  - 7.3 Thuyết trình, hỏi đáp (14)
+- 8 Quản lý dự án
+  - 8.1 Kế hoạch 14 ngày (1)
+  - 8.2 Repo, issue theo ngày, mỗi ngày 1 PR (1 → 14)

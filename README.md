@@ -33,7 +33,7 @@ Nguồn: [Wikipedia: Work breakdown structure](https://en.wikipedia.org/wiki/Wor
 
 Đường nét đứt: Phỏng vấn → Yêu cầu → Thiết kế → Chức năng. Kết quả của nhánh trước là đầu vào của nhánh sau.
 
-Code và kế hoạch chi tiết của dự án nằm ở repo `dieu-phoi-day-thay` cùng tài khoản.
+Code và kế hoạch chi tiết của dự án nằm ở repo `He-Thong-Dieu-Phoi-Day-Thay-Individual-Project` cùng tài khoản.
 
 ## Vẽ lại sơ đồ
 
